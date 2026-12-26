@@ -92,4 +92,6 @@ def login(body: dict):
         return {"token": row[0]}
     return JSONResponse({"error": "Wrong email or password"}, 401)
 
+from genie import router
+app.include_router(router)
 app.mount("/", sub)
