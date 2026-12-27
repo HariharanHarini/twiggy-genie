@@ -5,6 +5,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
+import core
 
 router = APIRouter()
 MCP_URL = os.getenv("MCP_URL", "http://127.0.0.1:8001/mcp")
@@ -87,6 +88,7 @@ async def chat_api(req: Request, body: dict):
     auth = req.headers.get("authorization", "")
     chat = CHATS.setdefault(auth, {"history": [], "pending": None, "again": False})
     try:
+        core.note_allergies(auth.removeprefix("Bearer "), str(body.get("message", "")))
         async with streamablehttp_client(MCP_URL, headers={"Authorization": auth}) as (r, w, _):
             async with ClientSession(r, w) as session:
                 await session.initialize()

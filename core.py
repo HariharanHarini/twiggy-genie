@@ -1,5 +1,5 @@
 """Business rules. Safety checks live here, so the API, MCP and agent all share them."""
-import hashlib, json, math, secrets, sqlite3, time
+import hashlib, json, math, re, secrets, sqlite3, time
 
 R = {r["id"]: r for r in json.load(open("data/restaurants.json"))}
 D = {d["id"]: d for d in json.load(open("data/dishes.json"))}
@@ -134,3 +134,18 @@ def cancel(token, order_id):
     if track(token, order_id)["status"] not in STAGES[:2]: raise Refused("Too late to cancel")
     s = load(token); s["orders"][order_id]["cancelled"] = True; save(token, s)
     return track(token, order_id)
+
+ALLERGENS = {a for d in D.values() for a in d["allergens"]}
+
+def note_allergies(token, text):
+    """Add allergies typed in chat to the profile, so code enforces them. Only ever adds."""
+    t, found = text.lower(), set()
+    for a in ALLERGENS | {"nut"}:
+        w = a.replace("_", "[ _-]") + "s?"
+        if re.search(rf"\b(no|without|avoid)\s+{w}\b|\b{w}[ -](free|allergy)\b", t) or (
+                "allerg" in t and re.search(rf"\b{w}\b", t)):
+            found |= {"peanut", "tree_nut"} if a == "nut" else {a}
+    if found:
+        s = load(token)
+        s["profile"]["allergens"] = sorted(set(s["profile"]["allergens"]) | found)
+        save(token, s)
