@@ -92,6 +92,37 @@ def login(body: dict):
         return {"token": row[0]}
     return JSONResponse({"error": "Wrong email or password"}, 401)
 
+def bearer(req: Request):
+    return req.headers.get("authorization", "").removeprefix("Bearer ")
+
+@app.get("/api/restaurants")
+def api_search(req: Request, query: str = "", cuisine: str = "", max_price: int | None = None,
+               max_eta: int | None = None, min_rating: float = 0, veg_only: bool = False):
+    return core.search(bearer(req), query, cuisine, max_price, max_eta, min_rating, 1, veg_only)
+
+@app.get("/api/restaurants/{rid}/menu")
+def api_menu(rid: str, req: Request): return core.menu(bearer(req), rid)
+
+@app.get("/api/cart")
+def api_cart(req: Request): return core.view_cart(bearer(req))
+
+@app.post("/api/cart")
+def api_add(body: dict, req: Request):
+    return core.add_to_cart(bearer(req), str(body.get("dish_id")), int(body.get("quantity", 1)))
+
+@app.post("/api/orders/preview")
+def api_preview(req: Request): return core.preview(bearer(req))
+
+@app.post("/api/orders")
+def api_place(body: dict, req: Request):
+    return core.place(bearer(req), str(body.get("confirmation_id")), body.get("confirm_high_value") is True)
+
+@app.get("/api/orders/{oid}")
+def api_track(oid: str, req: Request): return core.track(bearer(req), oid)
+
+@app.post("/api/orders/{oid}/cancel")
+def api_cancel(oid: str, req: Request): return core.cancel(bearer(req), oid)
+
 from genie import router
 app.include_router(router)
 app.mount("/", sub)

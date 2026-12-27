@@ -51,10 +51,17 @@ def view_dish(d, p):
     return {**{k: d[k] for k in ("id", "name", "price", "veg_type", "spice_level", "allergens", "rating")},
             "restaurant_id": r["id"], "restaurant": r["name"], "cuisine": r["cuisine"], "eta_minutes": eta(d, p)}
 
+SWEETS = ("brownie", "gulab jamun", "rasmalai", "custard", "chikki")
+GENERIC = {"jain", "veg", "vegetarian", "food", "lunch", "dinner", "meal", "light", "gluten", "free", "gluten-free"}
+
 def search(token, query="", cuisine="", max_price=None, max_eta=None, min_rating=0.0, min_spice=1, veg_only=False):
     p = load(token)["profile"]
+    words = [w for w in query.lower().split() if w not in GENERIC]
+    sweet = any(w in ("dessert", "desserts", "sweet", "sweets") for w in words)
+    query = "" if sweet else " ".join(words)
     out = [view_dish(d, p) for d in D.values()
-           if not unsafe(d, p) and query.lower() in d["name"].lower()
+           if not unsafe(d, p) and query in d["name"].lower()
+           and (not sweet or any(x in d["name"].lower() for x in SWEETS))
            and cuisine.lower() in str(R[d["restaurant_id"]]["cuisine"]).lower()
            and (max_price is None or d["price"] <= max_price) and d["spice_level"] >= min_spice
            and R[d["restaurant_id"]]["rating"] >= min_rating and (not veg_only or d["veg_type"] == "veg")

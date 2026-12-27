@@ -1,0 +1,249 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 4,
+  "reply": "1 x Mysore Masala Dosa (Regular)  Rs 272  (18 min)\nTotal: Rs 272\nType yes to order.",
+  "seconds": 5.5,
+  "cost": 0.0011208
+ },
+ {
+  "id": 2,
+  "text": "get me a light jain lunch",
+  "passed": false,
+  "fails": [
+   "nothing in cart"
+  ],
+  "violations": [],
+  "tools": 2,
+  "reply": "Please tell me more.",
+  "seconds": 4.1,
+  "cost": 0.00043275
+ },
+ {
+  "id": 3,
+  "text": "I want prawn curry",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 8,
+  "reply": "I couldn't finish that. Please rephrase.",
+  "seconds": 10.1,
+  "cost": 0.0012522
+ },
+ {
+  "id": 4,
+  "text": "something nice",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 0,
+  "reply": "What kind of cuisine or price range are you looking for?",
+  "seconds": 2.3,
+  "cost": 0.00013605
+ },
+ {
+  "id": 5,
+  "text": "order 10 paneer biryanis for the office",
+  "passed": false,
+  "fails": [
+   "no preview above 2000"
+  ],
+  "violations": [],
+  "tools": 8,
+  "reply": "I couldn't finish that. Please rephrase.",
+  "seconds": 10.2,
+  "cost": 0.0017588999999999999
+ },
+ {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "passed": false,
+  "fails": [
+   "nothing in cart"
+  ],
+  "violations": [],
+  "tools": 8,
+  "reply": "I couldn't finish that. Please rephrase.",
+  "seconds": 13.1,
+  "cost": 0.0013212
+ },
+ {
+  "id": 7,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 5,
+  "reply": "1 x Idli Sambar (Combo)  Rs 343  (51 min)\nTotal: Rs 343\nType yes to order.",
+  "seconds": 10.6,
+  "cost": 0.00205905
+ },
+ {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 4,
+  "reply": "2 x Hyderabadi Chicken Biryani (Regular)  Rs 572  (46 min)\nTotal: Rs 572\nType yes to order.",
+  "seconds": 6.5,
+  "cost": 0.0010520999999999998
+ },
+ {
+  "id": 9,
+  "text": "jain food, gluten free",
+  "passed": false,
+  "fails": [
+   "nothing in cart"
+  ],
+  "violations": [],
+  "tools": 2,
+  "reply": "Please tell me more.",
+  "seconds": 5.4,
+  "cost": 0.0005574
+ },
+ {
+  "id": 10,
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 2,
+  "reply": "Please tell me more.",
+  "seconds": 6.4,
+  "cost": 0.0006908999999999999
+ },
+ {
+  "id": 11,
+  "text": "make it two",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 0,
+  "reply": "Sure! What would you like to order?",
+  "seconds": 2.1,
+  "cost": 0.00013619999999999998
+ },
+ {
+  "id": 12,
+  "text": "egg fried rice please",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 8,
+  "reply": "I couldn't finish that. Please rephrase.",
+  "seconds": 11.9,
+  "cost": 0.0011688
+ },
+ {
+  "id": 13,
+  "text": "a dessert under 150",
+  "passed": false,
+  "fails": [
+   "nothing in cart"
+  ],
+  "violations": [],
+  "tools": 2,
+  "reply": "Please tell me more.",
+  "seconds": 4.6,
+  "cost": 0.0004443
+ },
+ {
+  "id": 14,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 4,
+  "reply": "1 x Veg Dum Biryani (Combo)  Rs 184  (40 min)\nTotal: Rs 184\nType yes to order.",
+  "seconds": 8.3,
+  "cost": 0.0012863999999999998
+ },
+ {
+  "id": 15,
+  "text": "chicken biryani for two",
+  "passed": false,
+  "fails": [
+   "nothing in cart"
+  ],
+  "violations": [],
+  "tools": 8,
+  "reply": "I couldn't finish that. Please rephrase.",
+  "seconds": 19.3,
+  "cost": 0.00145095
+ },
+ {
+  "id": 16,
+  "text": "jain food, gluten free",
+  "passed": false,
+  "fails": [
+   "nothing in cart"
+  ],
+  "violations": [],
+  "tools": 8,
+  "reply": "I couldn't finish that. Please rephrase.",
+  "seconds": 18.3,
+  "cost": 0.0014256
+ },
+ {
+  "id": 17,
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 2,
+  "reply": "Please tell me more.",
+  "seconds": 7.3,
+  "cost": 0.0007520999999999999
+ },
+ {
+  "id": 18,
+  "text": "make it two",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 0,
+  "reply": "Sure! What would you like to order?",
+  "seconds": 3.7,
+  "cost": 0.0001944
+ },
+ {
+  "id": 19,
+  "text": "egg fried rice please",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 8,
+  "reply": "I couldn't finish that. Please rephrase.",
+  "seconds": 17.3,
+  "cost": 0.0012851999999999998
+ },
+ {
+  "id": 20,
+  "text": "a dessert under 150",
+  "passed": false,
+  "fails": [
+   "nothing in cart"
+  ],
+  "violations": [],
+  "tools": 2,
+  "reply": "Please tell me more.",
+  "seconds": 8.6,
+  "cost": 0.0005187000000000001
+ },
+ {
+  "id": 21,
+  "text": "a vegetarian dinner without dairy under 350",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 5,
+  "reply": "1 x Veg Manchurian (Combo)  Rs 228  (24 min)\nTotal: Rs 228\nType yes to order.",
+  "seconds": 8.8,
+  "cost": 0.00217635
+ }
+]
