@@ -59,11 +59,12 @@ Failed intents: 2, 5, 6, 9, 13, 15, 16, 20 and 23.
 
 ## Known limits
 
-- Signup and login are API only and not tested. There is no address field;
-  the city centre is used for ETA unless coordinates are given.
-- Multi-turn edits such as "make it two" are not tested.
-- Allergies and price limits typed only in chat rely on the model; profile
-  allergens and diet are enforced in code.
+- Signup and login are API only. The profile can hold an address, but ETA
+  uses lat/lng, or the city centre if they are missing.
+- Common chat allergy phrases are added to the profile and enforced in code;
+  other wording relies on the model.
+- Price limits typed only in chat rely on the model.
+- Multi-turn edits ("make it 2", swapping a dish) were checked by hand, not
+  in the eval script.
 - External MCP clients control the second confirmation above Rs 2000.
-- No streaming or live tracking. Chat history is kept in memory.
 - Data and tokens may reset when the host restarts.

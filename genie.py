@@ -1,8 +1,8 @@
 """Genie chat agent. It uses the MCP tools; only code can place an order."""
-import json, os, re
+import asyncio, json, os, re
 import httpx
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 import core
@@ -37,8 +37,8 @@ def show(p):
     note = "\nThis is over your budget." if p["over_budget"] else ""
     return "\n".join(lines) + f"\nTotal: Rs {p['total']}{note}\nType yes to order."
 
-async def turn(session, chat, text):
-    trace = []
+async def turn(session, chat, text, trace=None):
+    trace = [] if trace is None else trace
     pending, chat["pending"] = chat["pending"], None
     if pending and text.strip().lower().rstrip(".!") in YES:
         high = pending["needs_high_value_confirmation"]
@@ -83,22 +83,57 @@ async def turn(session, chat, text):
             return reply, trace
     return m.get("content") or "Please tell me more.", trace
 
-@router.post("/genie/chat")
-async def chat_api(req: Request, body: dict):
-    auth = req.headers.get("authorization", "")
+class Trace(list):
+    """Sends each tool call to the browser as soon as it is made."""
+    def __init__(self, q): super().__init__(); self.q = q
+    def append(self, x): super().append(x); self.q.put_nowait({"tool": x})
+    def __iadd__(self, xs):
+        for x in xs: self.append(x)
+        return self
+
+async def run_chat(auth, message, q):
     chat = CHATS.setdefault(auth, {"history": [], "pending": None, "again": False})
     try:
-        core.note_allergies(auth.removeprefix("Bearer "), str(body.get("message", "")))
+        token = auth.removeprefix("Bearer ")
+        core.note_allergies(token, message)
+        core.note_price(token, message)
         async with streamablehttp_client(MCP_URL, headers={"Authorization": auth}) as (r, w, _):
             async with ClientSession(r, w) as session:
                 await session.initialize()
-                reply, trace = await turn(session, chat, str(body.get("message", "")))
+                reply, _ = await turn(session, chat, message, Trace(q))
                 _, cart = await call(session, "view_cart", {})
-        return {"reply": reply, "tools": trace, "cart": json.loads(cart)}
+        q.put_nowait({"reply": reply, "cart": json.loads(cart)})
     except Exception as e:
         print("Genie error:", repr(e))
         chat["history"] = []
-        return {"reply": "Something went wrong. Check the server terminal.", "tools": [], "cart": None}
+        q.put_nowait({"reply": "Something went wrong. Check your token, or try again shortly.", "cart": None})
+
+def ndjson(x): return json.dumps(x) + "\n"
+
+@router.post("/genie/chat")
+async def chat_api(req: Request, body: dict):
+    q = asyncio.Queue()
+    task = asyncio.create_task(run_chat(req.headers.get("authorization", ""), str(body.get("message", "")), q))
+    async def events():
+        while True:
+            x = await q.get()
+            yield ndjson(x)
+            if "reply" in x: break
+        await task
+    return StreamingResponse(events(), media_type="application/x-ndjson")
+
+@router.get("/genie/track/{oid}")
+def track_stream(oid: str, req: Request):
+    token = req.headers.get("authorization", "").removeprefix("Bearer ")
+    core.track(token, oid)  # reject bad token or id before streaming
+    async def events():
+        last = None
+        while last not in ("DELIVERED", "CANCELLED"):
+            status = core.track(token, oid)["status"]
+            if status != last: yield ndjson({"status": status})
+            last = status
+            await asyncio.sleep(2)
+    return StreamingResponse(events(), media_type="application/x-ndjson")
 
 PAGE = """<!doctype html><meta charset="utf-8"><title>Genie</title>
 <style>body{font:16px sans-serif;max-width:700px;margin:auto;padding:16px}input{width:100%;padding:8px;margin:4px 0}pre{white-space:pre-wrap}</style>
@@ -108,15 +143,30 @@ PAGE = """<!doctype html><meta charset="utf-8"><title>Genie</title>
 <script>
 const $ = id => document.getElementById(id);
 const add = s => { const p = document.createElement('pre'); p.textContent = s; $('log').append(p); };
+async function lines(url, opts, onLine) {
+  const r = await fetch(url, opts);
+  const reader = r.body.getReader(), dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const {value, done} = await reader.read();
+    if (done) break;
+    const parts = (buf + dec.decode(value, {stream: true})).split('\\n');
+    buf = parts.pop();
+    parts.filter(x => x).forEach(x => onLine(JSON.parse(x)));
+  }
+}
 $('f').onsubmit = async e => {
   e.preventDefault();
   const message = $('m').value; $('m').value = ''; add('You: ' + message);
-  const r = await fetch('/genie/chat', {method: 'POST', body: JSON.stringify({message}),
-    headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + $('t').value.trim()}});
-  const d = await r.json();
-  d.tools.forEach(x => add('  tool: ' + x));
-  add('Genie: ' + d.reply);
-  if (d.cart) $('cart').textContent = d.cart.items.map(i => i.qty + ' x ' + i.name).join('\\n') + '\\nTotal: Rs ' + d.cart.total;
+  const auth = 'Bearer ' + $('t').value.trim();
+  await lines('/genie/chat', {method: 'POST', body: JSON.stringify({message}),
+    headers: {'Content-Type': 'application/json', Authorization: auth}}, d => {
+    if (d.tool) return add('  tool: ' + d.tool);
+    add('Genie: ' + d.reply);
+    if (d.cart) $('cart').textContent = d.cart.items.map(i => i.qty + ' x ' + i.name).join('\\n') + '\\nTotal: Rs ' + d.cart.total;
+    const id = d.reply.startsWith('Order placed: ') && d.reply.slice(14);
+    if (id) lines('/genie/track/' + id, {headers: {Authorization: auth}}, x => add('Order ' + id + ': ' + x.status));
+  });
 };
 </script>"""
 

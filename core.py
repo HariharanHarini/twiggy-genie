@@ -93,6 +93,7 @@ def add_to_cart(token, dish_id, quantity=1):
         if any(D[i]["restaurant_id"] != D[dish_id]["restaurant_id"] for i in s["cart"]):
             raise Refused("Cart has another restaurant. Remove those items first")
         s["cart"][dish_id] = quantity
+        check_limit(s)
     else: s["cart"].pop(dish_id, None)
     s["confirm"] = None
     save(token, s)
@@ -103,6 +104,7 @@ def digest(s): return hashlib.sha256(json.dumps([s["cart"], s["profile"]], sort_
 def preview(token):
     s = load(token)
     if not s["cart"]: raise Refused("Cart is empty")
+    check_limit(s)
     s["confirm"] = {"id": secrets.token_hex(8), "expires": time.time() + 300, "digest": digest(s)}
     save(token, s)
     v = cart_view(s)
@@ -121,6 +123,7 @@ def place(token, confirmation_id, confirm_high_value=False):
     oid = "O" + secrets.token_hex(4)
     s["orders"][oid] = {**v, "placed": time.time(), "cancelled": False}
     s["cart"], s["confirm"] = {}, None
+    s.pop("limit", None)
     save(token, s)
     return track(token, oid)
 
@@ -136,6 +139,16 @@ def cancel(token, order_id):
     return track(token, order_id)
 
 ALLERGENS = {a for d in D.values() for a in d["allergens"]}
+
+def check_limit(s):
+    total, limit = cart_view(s)["total"], s.get("limit")
+    if limit and total > limit: raise Refused(f"Total Rs {total} is above your limit of Rs {limit}")
+
+def note_price(token, text):
+    """'under 300' caps this order. Times like 'under 30 minutes' are ignored."""
+    m = re.search(r"\b(?:under|below|within|less than|max)\s*(?:rs\.?|₹)?\s*(\d{2,6})\b(?!\s*(?:min|km))", text.lower())
+    if m:
+        s = load(token); s["limit"] = int(m[1]); save(token, s)
 
 def note_allergies(token, text):
     """Add allergies typed in chat to the profile, so code enforces them. Only ever adds."""
