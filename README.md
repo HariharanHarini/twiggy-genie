@@ -1,27 +1,40 @@
+
 # Twiggy Genie
 
-Food ordering over MCP: commerce API, MCP server (`/mcp`, Streamable HTTP) and the Genie chat agent (`/`).
+Food ordering over MCP: a commerce API, an MCP server and the Genie chat agent.
 
-Live URL: ADD_YOUR_RENDER_URL
+## Live links
 
-## Run
+- Genie app: https://twiggy-genie-epko.onrender.com
+- MCP endpoint (Streamable HTTP): https://twiggy-genie-epko.onrender.com/mcp
+- API docs: https://twiggy-genie-epko.onrender.com/docs
 
-    pip install -r requirements.txt
-    export GROQ_API_KEY=...        # PowerShell: $env:GROQ_API_KEY="..."
-    uvicorn app:app --port 8001
+The free host sleeps when idle, so the first request can take a minute.
+The hosted Genie uses openai/gpt-oss-20b on Groq's free tier, which has daily limits.
 
-## Test token
+## Get a test token
 
     POST /api/eval/token
     {"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}
-Use it as `Authorization: Bearer <token>` for `/mcp`, the REST routes and the Genie page. API docs: `/docs`.
+
+Use it as `Authorization: Bearer <token>` for MCP and the REST API, or paste
+only the token into the Genie page.
+
+## MCP tools
+
+search_restaurants, get_menu, add_to_cart, view_cart, preview_order,
+place_order, track_order, cancel_order
+
+## Run locally (PowerShell)
+
+    pip install -r requirements.txt
+    $env:GROQ_API_KEY="your-key"
+    python -m uvicorn app:app --port 8001
 
 ## Tests and evals
 
     python test_core.py
-    python eval.py 25      # server must be running
-
-### Results
+    python eval.py 25     # server must be running
 
 | Measure               | Value                                    |
 | --------------------- | ---------------------------------------- |
@@ -42,11 +55,15 @@ Failed intents: 2, 5, 6, 9, 13, 15, 16, 20 and 23.
 - 15 and 20: the data appears to have no suitable dish, and the script
   counts a refusal as a failure.
 - 6: the data has no restaurant named "Spice House 7".
-- 23 (Jain, gluten free) still found nothing after the change. Not yet diagnosed.
+- 23 still found nothing after the change. Not yet diagnosed.
 
-## **Known limits**
+## Known limits
 
-- Allergies and price limits typed only in chat rely on the model; profile allergens and diet are enforced in code.
-- No streaming or live tracking. Chat history is in memory.
-- SQLite storage may reset when the host restarts.
-- ETA assumes 20 km/h in a straight line; without an address, the city centre is used.
+- Signup and login are API only and not tested. There is no address field;
+  the city centre is used for ETA unless coordinates are given.
+- Multi-turn edits such as "make it two" are not tested.
+- Allergies and price limits typed only in chat rely on the model; profile
+  allergens and diet are enforced in code.
+- External MCP clients control the second confirmation above Rs 2000.
+- No streaming or live tracking. Chat history is kept in memory.
+- Data and tokens may reset when the host restarts.
