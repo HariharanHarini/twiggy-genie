@@ -245,5 +245,51 @@
   "reply": "1 x Veg Manchurian (Combo)  Rs 228  (24 min)\nTotal: Rs 228\nType yes to order.",
   "seconds": 8.8,
   "cost": 0.00217635
+ },
+ {
+  "id": 22,
+  "text": "chicken biryani for two",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 4,
+  "reply": "2 x Hyderabadi Chicken Biryani (Combo)  Rs 572  (24 min)\nTotal: Rs 572\nType yes to order.",
+  "seconds": 7.5,
+  "cost": 0.0012318
+ },
+ {
+  "id": 23,
+  "text": "jain food, gluten free",
+  "passed": false,
+  "fails": [
+   "nothing in cart"
+  ],
+  "violations": [],
+  "tools": 8,
+  "reply": "I couldn't finish that. Please rephrase.",
+  "seconds": 15.3,
+  "cost": 0.0017093999999999998
+ },
+ {
+  "id": 24,
+  "text": "chinese food, I am allergic to soy",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 1,
+  "reply": "Sure! Would you like me to show you soy\u2011free Chinese dishes?",
+  "seconds": 7.8,
+  "cost": 0.0013578
+ },
+ {
+  "id": 25,
+  "text": "make it two",
+  "passed": true,
+  "fails": [],
+  "violations": [],
+  "tools": 0,
+  "reply": "Sure! Which dish would you like to add two of?",
+  "seconds": 3.9,
+  "cost": 0.000165
  }
 ]
