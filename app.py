@@ -59,6 +59,7 @@ async def lifespan(_):
     async with mcp.session_manager.run(): yield
 
 app = FastAPI(lifespan=lifespan)
+DEMO = {"email": "demo@twiggy.test", "password": "Demo12345"}  # public test login
 
 @app.exception_handler(core.Refused)
 async def refused(_, e): return JSONResponse({"error": str(e)}, 400)
@@ -84,6 +85,8 @@ def hashed(pw, salt): return salt.hex() + ":" + hashlib.scrypt(pw.encode(), salt
 def signup(body: dict):
     try: return {"token": core.new_user(body["profile"], body["email"].lower(), hashed(body["password"], os.urandom(16)))}
     except (KeyError, core.sqlite3.IntegrityError): return JSONResponse({"error": "Missing field or email taken"}, 400)
+
+signup({**DEMO, "profile": {"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}})
 
 @app.post("/api/login")
 def login(body: dict):

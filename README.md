@@ -20,6 +20,36 @@ The hosted Genie uses openai/gpt-oss-20b on Groq's free tier, which has daily li
 Use it as `Authorization: Bearer <token>` for MCP and the REST API, or paste
 only the token into the Genie page.
 
+## Test login
+    POST /api/login
+    {"email":"demo@twiggy.test","password":"Demo12345"}
+Returns a token (veg, peanut allergy, Bengaluru). The account is recreated on
+every restart, with a new token. It is shared, so use the eval token for isolated tests.
+
+## Setup
+Python 3.10+. Settings are listed in `.env.example`; set them as environment
+variables (the app does not read a `.env` file).
+
+## Feature status
+| Feature | Status |
+|---|---|
+| M1 Auth and profile | Partial: API only, no signup screen |
+| M2 Commerce API | Done; not every filter is tested |
+| M3 MCP server | Done; output schemas are basic |
+| M4 Genie agent | Done; multi-turn checked by hand only |
+| M5 Guardrails | Partial: see Known limits |
+| M6 Evals | Done: 25 intents, measured before the last changes |
+| Streaming tool trace, live order status | Done |
+| Preference memory, bonus features | Not done |
+
+## AI usage log
+| Tool | Used for |
+|---|---|
+| Claude | Wrote most of the code and documents, and helped debug and deploy |
+| Groq (gpt-oss) | The model inside Genie and the eval runs |
+
+I ran the app, tested it in MCP Inspector and the browser, and deployed it.
+
 ## MCP tools
 
 search_restaurants, get_menu, add_to_cart, view_cart, preview_order,

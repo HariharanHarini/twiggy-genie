@@ -17,3 +17,22 @@
 **Ask or act.** Genie acts when there is a dish, taste, cuisine or price to search for, and asks one question when there is not.
 
 **Order status.** Derived from the time since placing, one stage per minute.
+
+## Data model
+Restaurants and dishes are read from `data/*.json` into memory.
+SQLite has one table, `users(token, email, pw, state)`. `pw` is a salted scrypt
+hash. `state` is JSON:
+
+    profile: diet, allergens, city, budget, address, lat, lng
+    cart:    {dish_id: quantity}
+    confirm: {id, expires, digest}
+    orders:  {order_id: {items, total, placed, cancelled}}
+    limit:   price cap typed in chat, cleared after ordering
+
+## Trade-offs
+- SQLite with a JSON column is quick to build, but resets on the free host and
+  is not safe for heavy concurrent writes.
+- One permanent token per user is simple; there is no expiry or logout.
+- Chat history is in memory, so it is lost on restart.
+- Regex catches common allergy and price phrases; other wording relies on the model.
+- Groq's free tier costs nothing but has daily limits.
